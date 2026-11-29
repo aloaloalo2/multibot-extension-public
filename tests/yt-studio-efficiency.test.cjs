@@ -135,3 +135,9 @@ test('all three CTR lines are coloured on the channel lifetime scale: one CTR, o
   assert.ok(b.place>a.place);assert.equal(a.median,4);
   assert.equal(eff.ctrPlaces({x:{views:50,ctr:4}},10,scale).x.place,50);
 });
+test('first 48 hours are final once both days are in or the video is older than 4 days, and are not read again',()=>{
+  const one=[['2 нояб. 2026 г.','10','72','1,4 %','2:30','0']];
+  assert.equal(eff.early(one,Date.parse('2026-11-03T12:00:00Z')).days,1);
+  assert.equal(eff.early(one,Date.parse('2026-11-29T12:00:00Z')).days,2);
+  assert.deepEqual(eff.missing(['aaaaaaaaaaa'],{aaaaaaaaaaa:eff.early(one,Date.parse('2026-11-29T12:00:00Z'))}),[]);
+});

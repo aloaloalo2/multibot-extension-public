@@ -49,14 +49,18 @@
     return month < 0 ? null : `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
   }
   // The first two days of the report: the window in which YouTube decides how widely to test a video.
-  function early(rows) {
+  // A first-48-hours record is final once it has both days, or once the video is older than FINAL_AFTER days (a
+  // report with a single day then stays single): a final record is never read again (author, 29 November 2026).
+  const FINAL_AFTER = 4;
+  function early(rows, now = Date.now()) {
     if (!rows?.length) return null;
     let views = 0, impr = 0, clicks = 0, watch = 0, subs = 0;
     for (const r of rows.slice(0, EARLY_DAYS)) {
       const v = number(r[1]) || 0, i = number(r[2]) || 0;
       views += v; impr += i; clicks += (number(r[3]) || 0) / 100 * i; watch += (seconds(r[4]) || 0) * v; subs += number(r[5]) || 0;
     }
-    return { date: parseDate(rows[0][0]), days: Math.min(rows.length, EARLY_DAYS), views, impr,
+    const date = parseDate(rows[0][0]), old = date && now - Date.parse(date) > FINAL_AFTER * 86400000;
+    return { date, days: old ? EARLY_DAYS : Math.min(rows.length, EARLY_DAYS), views, impr,
       ctr: impr ? clicks / impr * 100 : null, avd: views ? watch / views : null, subs };
   }
   function measures(e) {
