@@ -1,4 +1,4 @@
-importScripts("heygen-audio-background.js", "yt-studio-summary-worker.js");
+importScripts("yt-studio-summary-worker.js");
 // ── Автоподача раскадровки в чат Google Flow ─────────────────────────────
 // Цикл живёт в service worker, потому что попап закрывается.
 // Печать идёт через chrome.debugger: Flow принимает только доверенный ввод.

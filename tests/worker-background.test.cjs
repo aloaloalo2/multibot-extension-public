@@ -30,7 +30,7 @@ test('entire actual worker boots without Meet modules or network', async () => {
   });
   vm.runInContext(fs.readFileSync(path.join(root, 'flow.js'), 'utf8'), ctx, { filename: 'flow.js' });
   await new Promise(resolve => setImmediate(resolve));
-  assert.deepEqual(imported, ['heygen-audio-background.js', 'yt-studio-summary-worker.js']);
+  assert.deepEqual(imported, ['yt-studio-summary-worker.js']);
   assert.equal(typeof ctx.toTabGetQuiet, 'function');
   for (const name of ['toStartScan', 'toStartMeetCaptionWatch', 'toStartClassroomRetry', 'toNotifyTelegram']) {
     assert.equal(typeof ctx[name], 'undefined', name);

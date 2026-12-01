@@ -11,7 +11,7 @@ test('confirmed complete count uses requested text with actual total; missing an
   const statuses = [];
   const ctx = vm.createContext({
     perRows: [], flowTab: { id: 42 }, savedIdx: 1, counted: null,
-    heygenShown() {}, syncHidden() {}, bar() {},
+    showOtherTools() {}, syncHidden() {}, bar() {},
     progress: () => ({ done: 100, all: 100, text: '100 из 100' }),
     setStatus: (el, text, cls) => statuses.push({ text, cls }),
   });

@@ -1,337 +1,19 @@
-// ── Видео ────────────────────────────────────────────────────────────────
-
-// Runs inside the HeyGen page to locate the real video file.
-// Picks the <video> with an .mp4 source and the longest duration
-// (that's the full avatar render, not a thumbnail/preview).
-function findVideoInPage() {
-  const vids = [...document.querySelectorAll("video")]
-    .map((v) => ({ src: v.currentSrc || v.src, dur: v.duration || 0 }))
-    .filter((o) => o.src && /\.mp4/i.test(o.src));
-  if (!vids.length) return null;
-  vids.sort((a, b) => b.dur - a.dur);
-  return vids[0];
-}
-
-// Озвучка сцены лежит в <audio> уже при открытии редактора — по сети
-// эти файлы не запрашиваются, пока не нажмёшь play. Порядок элементов в DOM
-// совпадает с порядком реплик: сумма их длительностей равна длине сцены.
-function findAudioInPage() {
-  return [...document.querySelectorAll("audio")]
-    .map((a) => ({ src: a.currentSrc || a.src, dur: a.duration || 0 }))
-    .filter((o) => o.src && !o.src.startsWith("blob:"));
-}
-
-const infoEl = document.getElementById("info");
-const btn = document.getElementById("dl");
-
-// Состояние видео пишем прямо в кнопку, отдельной строки статуса больше нет:
-// панель короче на целую строку (пользователь, 2026-08-23). Значок показываем
-// только когда качать есть что, иначе стрелка вниз рядом с «не найдено» врёт.
-const DL_ICON =
-  '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" ' +
-  'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
-  '<path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M4 20h16"/></svg>';
-function dlSay(text, ready) {
-  btn.innerHTML = (ready ? DL_ICON : "") + text;
-  btn.disabled = !ready;
-}
-
-// Состояние аудио пишем прямо в кнопку, как и у видео: панель короче ещё
-// на строку (пользователь, 2026-08-23). Значок показываем только когда
-// качать есть что.
-// Динамик перед строкой с длительностью: сразу видно, что речь про звук.
-const SPK_ICON =
-  '<svg class="ic spk" viewBox="0 0 24 24" width="13" height="13" fill="none" ' +
-  'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
-  '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9.5a4 4 0 0 1 0 5"/>' +
-  '<path d="M19.5 7a7.5 7.5 0 0 1 0 10"/></svg>';
-
-function audSay(text, ready) {
-  audioBtn.innerHTML = (ready ? DL_ICON : "") + text;
-  audioBtn.disabled = !ready;
-}
-const audioInfoEl = document.getElementById("audioInfo");
-const audioBtn = document.getElementById("dlAudio");
-const refreshBtn = document.getElementById("refreshAudio");
-
-let videoSrc = null;
-let audioUrls = [];
-let currentTab = null;
-
 function setStatus(el, text, cls) {
   el.textContent = text;
   el.className = `status ${cls}`;
   el.hidden = false;              // любое настоящее сообщение показывает строку
 }
 
-function stamp() {
-  return new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
-}
-
-function fmtDur(sec) {
-  if (!sec || !isFinite(sec)) return "—";
-  const m = Math.floor(sec / 60);
-  const s = String(Math.round(sec % 60)).padStart(2, "0");
-  return `${m}:${s}`;
-}
-
 async function init() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  currentTab = tab;
-
-  // На странице HeyGen блок раскрыт, на всех прочих свёрнут
-  // Раскрыт тот блок, который нужен на этой странице. Пользователь 2026-08-21:
-  // «когда я на ютубе, вкладку фильтра держать раскрытой, по аналогии
-  // с другими вкладками расширения».
-  const onHeyGen = !!(tab && /heygen\.(com|ai)/.test(tab.url || ""));
   const onYT = !!(tab && /(^|\.)youtube\.com/.test(new URL(tab.url || "https://x/").hostname));
-  const box = document.getElementById("heygenBox");
-  if (box) box.open = onHeyGen;
   const ybox = document.getElementById("ytfBox");
   if (ybox) ybox.open = onYT;
-  // Flow раскрываем ТОЛЬКО на его собственной вкладке. Раньше он открывался
-  // везде, где нет HeyGen и Ютуба, то есть на любой посторонней странице
-  // панель встречала раскрытым блоком. Если вкладка чужая, свёрнуты все три
-  // (пользователь, 2026-08-23).
   const onFlow = !!(tab && /labs\.google\/fx\/.*\/tools\/flow\/|flow\.google\.com\//.test(tab.url || ""));
   const fbox = document.getElementById("flowBox");
   // Идёт подача — Flow раскрыт всегда, даже на посторонней вкладке.
   if (fbox) fbox.open = onFlow || runFast();
-
-  if (!onHeyGen) {
-    dlSay("Откройте проект HeyGen", false);
-    audSay("Откройте HeyGen", false);
-    refreshBtn.disabled = true;
-    return;
-  }
-
-  await initVideo(tab);
-  await initAudio(tab);
 }
-
-async function initVideo(tab) {
-  let results;
-  try {
-    results = await chrome.scripting.executeScript({
-      target: { tabId: tab.id },
-      func: findVideoInPage,
-    });
-  } catch (e) {
-    dlSay("Нет доступа к странице", false);
-    infoEl.textContent = String(e.message || e);
-    return;
-  }
-
-  const v = results && results[0] && results[0].result;
-  if (!v || !v.src) {
-    dlSay("Видео не найдено", false);
-    infoEl.textContent = "Откройте сцену и подождите, пока прогрузится плеер.";
-    return;
-  }
-
-  videoSrc = v.src;
-  dlSay("Скачать видео", true);
-  if (v.dur && isFinite(v.dur)) {
-    const m = Math.floor(v.dur / 60);
-    const s = String(Math.round(v.dur % 60)).padStart(2, "0");
-    infoEl.textContent = `Длительность: ${m}:${s}`;
-  } else {
-    infoEl.textContent = "";
-  }
-}
-
-btn.addEventListener("click", () => {
-  if (!videoSrc) return;
-  chrome.downloads.download(
-    { url: videoSrc, filename: `heygen_${stamp()}.mp4` },
-    () => {
-      if (chrome.runtime.lastError) {
-        dlSay("Ошибка скачивания", false);
-        infoEl.textContent = chrome.runtime.lastError.message;
-      } else {
-        dlSay("Скачивание началось ✓", false);
-      }
-    }
-  );
-});
-
-// ── Аудио ────────────────────────────────────────────────────────────────
-
-function fileNameOf(url) {
-  try {
-    return decodeURIComponent(new URL(url).pathname.split("/").pop()) || url;
-  } catch {
-    return url;
-  }
-}
-
-async function initAudio(tab) {
-  audioBtn.disabled = true;
-  audSay("Ищу аудио…", false);
-  audioInfoEl.textContent = "";
-
-  let found = [];
-  try {
-    const r = await chrome.scripting.executeScript({
-      target: { tabId: tab.id },
-      func: findAudioInPage,
-    });
-    found = (r && r[0] && r[0].result) || [];
-  } catch (e) {
-    audSay("Нет доступа", false);
-    audioInfoEl.textContent = String(e.message || e);
-    return;
-  }
-
-  audioUrls = found.map((o) => o.src);
-
-  if (!audioUrls.length) {
-    audSay("Аудио не найдено", false);
-    audioInfoEl.textContent =
-      "Откройте сцену и дождитесь загрузки редактора, потом нажмите «Обновить».";
-    return;
-  }
-
-  const total = found.reduce((s, o) => s + o.dur, 0);
-  audSay("Аудио", true);
-  audioInfoEl.innerHTML = SPK_ICON + (total
-    ? `Суммарно ${fmtDur(total)}: сверьте с длиной сцены.`
-    : "Склеятся в порядке реплик, в один WAV.");
-  // Список файлов с их id не выводим: он длинный, занимает пол-панели
-  // и ничего не даёт (пользователь, 2026-08-23). Хватает счётчика и
-  // суммарной длительности выше.
-}
-
-refreshBtn.addEventListener("click", () => {
-  if (currentTab) initAudio(currentTab);
-});
-
-// Скачивает и декодирует один файл. Возвращает null, если формат не читается —
-// один битый источник не должен ронять всю склейку.
-async function loadBuffer(ctx, url) {
-  try {
-    const res = await fetch(url);
-    if (!res.ok) return null;
-    const bytes = await res.arrayBuffer();
-    return await ctx.decodeAudioData(bytes);
-  } catch {
-    return null;
-  }
-}
-
-// Склеивает буферы встык. OfflineAudioContext сам пересчитает частоту
-// дискретизации, если файлы записаны по-разному.
-async function mergeBuffers(buffers) {
-  const rate = Math.max(...buffers.map((b) => b.sampleRate));
-  const channels = Math.max(...buffers.map((b) => b.numberOfChannels));
-  const totalSec = buffers.reduce((sum, b) => sum + b.duration, 0);
-  const frames = Math.ceil(totalSec * rate);
-
-  const ctx = new OfflineAudioContext(channels, frames, rate);
-  let offset = 0;
-  for (const buf of buffers) {
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.connect(ctx.destination);
-    src.start(offset);
-    offset += buf.duration;
-  }
-  return ctx.startRendering();
-}
-
-// AudioBuffer → WAV (16-бит PCM).
-function encodeWav(buffer) {
-  const channels = buffer.numberOfChannels;
-  const frames = buffer.length;
-  const bytesPerSample = 2;
-  const blockAlign = channels * bytesPerSample;
-  const dataSize = frames * blockAlign;
-
-  const out = new DataView(new ArrayBuffer(44 + dataSize));
-  const ascii = (offset, str) => {
-    for (let i = 0; i < str.length; i++) out.setUint8(offset + i, str.charCodeAt(i));
-  };
-
-  ascii(0, "RIFF");
-  out.setUint32(4, 36 + dataSize, true);
-  ascii(8, "WAVE");
-  ascii(12, "fmt ");
-  out.setUint32(16, 16, true); // размер fmt-блока
-  out.setUint16(20, 1, true); // PCM
-  out.setUint16(22, channels, true);
-  out.setUint32(24, buffer.sampleRate, true);
-  out.setUint32(28, buffer.sampleRate * blockAlign, true);
-  out.setUint16(32, blockAlign, true);
-  out.setUint16(34, 8 * bytesPerSample, true);
-  ascii(36, "data");
-  out.setUint32(40, dataSize, true);
-
-  const data = [];
-  for (let c = 0; c < channels; c++) data.push(buffer.getChannelData(c));
-
-  let pos = 44;
-  for (let i = 0; i < frames; i++) {
-    for (let c = 0; c < channels; c++) {
-      const s = Math.max(-1, Math.min(1, data[c][i]));
-      out.setInt16(pos, s < 0 ? s * 0x8000 : s * 0x7fff, true);
-      pos += 2;
-    }
-  }
-  return new Blob([out.buffer], { type: "audio/wav" });
-}
-
-audioBtn.addEventListener("click", async () => {
-  if (!audioUrls.length) return;
-
-  audioBtn.disabled = true;
-  refreshBtn.disabled = true;
-  const ctx = new AudioContext();
-
-  try {
-    const buffers = [];
-    let failed = 0;
-
-    for (let i = 0; i < audioUrls.length; i++) {
-      audSay(`Скачиваю ${i + 1}/${audioUrls.length}…`, false);
-      const buf = await loadBuffer(ctx, audioUrls[i]);
-      if (buf) buffers.push(buf);
-      else failed++;
-    }
-
-    if (!buffers.length) {
-      audSay("Ничего не прочиталось", false);
-      audioInfoEl.textContent = "Файлы недоступны или в неподдерживаемом формате.";
-      return;
-    }
-
-    audSay("Склеиваю…", false);
-    const merged = await mergeBuffers(buffers);
-    const blob = encodeWav(merged);
-    const url = URL.createObjectURL(blob);
-
-    await new Promise((resolve) => {
-      chrome.downloads.download(
-        { url, filename: `heygen_audio_${stamp()}.wav` },
-        () => resolve()
-      );
-    });
-
-    audSay("✅ Готово", false);
-    audioInfoEl.textContent =
-      `Склеено ${buffers.length} шт., ${fmtDur(merged.duration)}` +
-      (failed ? ` · пропущено: ${failed}` : "");
-
-    // Даём Chrome дочитать blob перед освобождением.
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-  } catch (e) {
-    audSay("Ошибка склейки", false);
-    audioInfoEl.textContent = String(e.message || e);
-  } finally {
-    ctx.close();
-    refreshBtn.disabled = false;
-    audioBtn.disabled = false;
-  }
-});
 
 init();
 
@@ -404,15 +86,9 @@ function syncHidden() {
   refreshTopRow();
 }
 const flowSpinEl = document.getElementById("flowSpin");
-const heygenBoxEl = document.getElementById("heygenBox");
-const heygenHrEl = document.getElementById("heygenHr");
 
 // Идёт подача — в панели остаётся только Flow (пользователь, 2026-08-20)
-function heygenShown(on) {
-  if (heygenBoxEl) heygenBoxEl.hidden = !on;
-  if (heygenHrEl) heygenHrEl.hidden = !on;
-  // YouTube менеджер прячем вместе с HeyGen: пока идёт подача, в панели
-  // остаётся один Flow (пользователь, 2026-08-28)
+function showOtherTools(on) {
   const yb = document.getElementById("ytfBox"), yh = document.getElementById("ytfHr");
   if (yb) yb.hidden = !on;
   if (yh) yh.hidden = !on;
@@ -425,7 +101,7 @@ function heygenShown(on) {
 function runFast() {
   try { return localStorage.getItem("flowRunFast") === "1"; } catch (e) { return false; }
 }
-heygenShown(!runFast());
+showOtherTools(!runFast());
 // Пока идёт подача, блок Flow раскрыт на любой вкладке: за ним следят,
 // а не за той страницей, где сейчас находишься (пользователь, 2026-08-28).
 if (runFast()) { const fb = document.getElementById("flowBox"); if (fb) fb.open = true; }
@@ -543,7 +219,7 @@ function paintFlow(st) {
     // всю строку (пользователь, 2026-08-20)
     flowCountBtn.hidden = true;
     flowCountBtn.disabled = true;
-    heygenShown(false);
+    showOtherTools(false);
     // Пока идёт подача, нажать можно только «Стоп»: две мёртвые кнопки рядом
     // занимают место зря (пользователь, 2026-08-18)
     flowStartBtn.hidden = true;
@@ -586,7 +262,7 @@ function paintFlow(st) {
     // ввода: раскадровка уже разобрана и сохранена, править её на этом шаге
     // нечего («и также поле для ввода убери, если уже кадры определились и
     // записались в файл»). Возвращает обоих «Очистить».
-    heygenShown(true);
+    showOtherTools(true);
     flowCountBtn.hidden = false;
     flowCountBtn.disabled = !flowTab || !flowTextEl.value.trim();
     // Свежий подсчёт главнее остатка прошлого прогона: он показывает,
@@ -846,7 +522,7 @@ function launch(fresh, onlyList, contBase) {
       if (flowSpinEl) flowSpinEl.hidden = false;
       flowClearBtn.hidden = true;
       flowCountBtn.hidden = true;
-      heygenShown(false);
+      showOtherTools(false);
       counted = null;                       // цифру дальше ведёт сам прогон
       chrome.storage.local.remove("flowCounted");
       if (flowTimer) clearInterval(flowTimer);
@@ -1244,4 +920,3 @@ studioBtn.addEventListener("click", async (event) => {
     studioFail("Студия закрыта. Запустите «Запустить студию.command» в папке студии.");
   }
 });
-

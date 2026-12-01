@@ -235,10 +235,6 @@
        целого, а не разные блоки. Иначе панель читается как ровный список. */
     /* Разделитель ВНУТРИ блока идёт по краю содержимого, а не по краю плашки:
        он делит части одного блока, а не сами блоки. */
-    #heygenBox hr {
-      border-top-color: #292c33;
-      margin: 12px 0;
-    }
     .row {
       display: flex;
       gap: 8px;
@@ -373,9 +369,6 @@
     /* Пока идёт подача, чистить нечего: кнопку убираем совсем (пользователь, 2026-08-20) */
     #flowBox > summary button.mini[hidden],
     #ytfBox > summary button.mini[hidden] { display: none; }
-    /* Пока идёт подача, блок HeyGen убираем: панель занята одной работой
-       (пользователь, 2026-08-20) */
-    #heygenBox[hidden], #heygenHr[hidden] { display: none; }
     #ytfBox[hidden], #ytfHr[hidden] { display: none; }
 
     /* Крутящаяся загрузка внутри «Стоп»: видно, что расширение в работе */
@@ -388,7 +381,7 @@
        display: flex, поэтому нужен селектор посильнее (пользователь, 2026-08-20) */
     #flowBox .per[hidden] { display: none; }
     /* Третий блок: фильтр выдачи YouTube по числу подписчиков */
-    #ytfBox .ytfRow, #heygenBox .ytfRow {
+    #ytfBox .ytfRow {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -408,7 +401,7 @@
       font-size: 12px;
     }
     /* У .ytfRow свой display: flex, поэтому нужен парный [hidden] той же силы */
-    #ytfBox .ytfRow[hidden], #heygenBox .ytfRow[hidden] { display: none; }
+    #ytfBox .ytfRow[hidden] { display: none; }
     /* Переключалка RPM: две маленькие кнопки по бокам от числа */
     #ytfBox button.step {
       display: inline-flex;
@@ -576,14 +569,6 @@
     button:not(:disabled) { background: var(--studio-blue); color: #101010; }
     button:not(:disabled):hover { background: var(--studio-blue-hover); }
     button:disabled { background: var(--studio-control); color: #717171; }
-    #heygenBox #dl:disabled,
-    #heygenBox #dlAudio:disabled,
-    #heygenBox #refreshAudio:disabled {
-      background: #303030;
-      color: #a0a0a0;
-      border: 1px solid #3a3a3a;
-      cursor: not-allowed;
-    }
     #flowBox .row button:disabled {
       background: #303030;
       color: #929292;
@@ -609,7 +594,6 @@
     details[open] > summary::before { color: var(--studio-blue); }
     body > details > summary:hover { box-shadow: inset 0 0 0 1px rgba(62, 166, 255, .24); }
     hr { border-top-color: #303030; }
-    #heygenBox hr { border-top-color: #292929; }
     .row button.secondary,
     #refreshAudio:not(:disabled),
     #flowBox > summary button.mini:not(:disabled),
@@ -670,13 +654,11 @@
       border-bottom: 1px solid #303030;
       border-radius: 12px 12px 0 0;
     }
-    #heygenBox[open] { padding-bottom: 12px; }
-    #heygenBox[open] > summary { margin-bottom: 12px; }
     body > details > summary:hover {
       background: #212121;
       box-shadow: inset 0 0 0 1px rgba(62, 166, 255, .2);
     }
-    #heygenHr, #ytfHr { display: none; }
+    #ytfHr { display: none; }
     #ytfBox > .ytfRow + .ytfRow { margin-top: 8px; }
     #ytfBox > label.ytfRow:last-of-type { margin-bottom: 0; }
     #ytfBox .ytfRow > .sw { top: 1px; }
@@ -691,24 +673,6 @@
 </style>
 </head>
 <body>
-  <details id="heygenBox">
-  <summary>🎬 &nbsp;HeyGen · видео и аудио</summary>
-
-  <div id="info" class="info"></div>
-  <button id="dl" disabled>Проверяю страницу…</button>
-
-  <hr />
-
-  <div id="audioInfo" class="info"></div>
-  <div class="row">
-    <button id="dlAudio" disabled>Ищу аудио…</button>
-    <button id="refreshAudio" class="secondary"><svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.49-6.01"/><polyline points="20.5 3.5 20.5 9 15 9"/></svg>Обновить</button>
-  </div>
-  </details>
-
-
-  <hr id="heygenHr" />
-
   <details id="ytfBox">
     <summary>🎛 &nbsp;YouTube менеджер</summary>
     <label class="ytfRow">

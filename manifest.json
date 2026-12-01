@@ -1,11 +1,10 @@
 {
   "manifest_version": 3,
   "name": "Multi Bot",
-  "version": "4.8",
-  "description": "Multi Bot: HeyGen, Google Flow, YouTube, Google Classroom.",
+  "version": "4.9",
+  "description": "Multi Bot: Google Flow, YouTube, Google Classroom.",
   "permissions": [
     "scripting",
-    "downloads",
     "tabs",
     "debugger",
     "storage",
@@ -13,9 +12,6 @@
     "nativeMessaging"
   ],
   "host_permissions": [
-    "*://*.amazonaws.com/*",
-    "*://*.heygen.ai/*",
-    "*://*.heygen.com/*",
     "*://www.youtube.com/*",
     "https://labs.google/*",
     "https://flow.google.com/*",
@@ -47,7 +43,8 @@
       ],
       "js": [
         "yt-studio-average.js",
-        "yt-studio-summary.js", "yt-studio-efficiency.js"
+        "yt-studio-summary.js",
+        "yt-studio-efficiency.js"
       ],
       "run_at": "document_idle"
     },
@@ -69,16 +66,6 @@
       ],
       "css": [
         "classroom-filter.css"
-      ],
-      "run_at": "document_idle"
-    },
-    {
-      "matches": [
-        "https://app.heygen.com/*"
-      ],
-      "js": [
-        "heygen-audio-core.js",
-        "heygen-audio-inline.js"
       ],
       "run_at": "document_idle"
     }
