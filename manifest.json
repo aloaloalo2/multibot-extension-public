@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Multi Bot",
-  "version": "4.9",
+  "version": "5.0",
   "description": "Multi Bot: Google Flow, YouTube, Google Classroom.",
   "permissions": [
     "scripting",
@@ -9,7 +9,8 @@
     "debugger",
     "storage",
     "alarms",
-    "nativeMessaging"
+    "nativeMessaging",
+    "downloads"
   ],
   "host_permissions": [
     "*://www.youtube.com/*",
@@ -44,9 +45,20 @@
       "js": [
         "yt-studio-average.js",
         "yt-studio-summary.js",
-        "yt-studio-efficiency.js"
+        "yt-studio-efficiency.js",
+        "yt-studio-music-bridge.js"
       ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://studio.youtube.com/*"
+      ],
+      "js": [
+        "yt-studio-music-main.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
     },
     {
       "matches": [
