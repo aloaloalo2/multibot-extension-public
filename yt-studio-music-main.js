@@ -8,6 +8,21 @@
   const ROW = "ytmus-entity-list-item-track";
   const words = { send: "→ VideoKey", busy: "…", done: "✓ VideoKey", fail: "⚠ VideoKey" };
   const states = new Map();   // artTrackVideoId -> "busy" | "done" | "fail"
+  // the button answers the pointer (user, 2 December 2026: «щоб підсвічувалося… щоб якийсь інтерактив був»)
+  const sheet = document.createElement("style");
+  sheet.textContent = `
+    .mb-videokey-send{margin:0 6px;padding:4px 10px;border:1px solid #3ea6ff55;border-radius:14px;background:transparent;color:#3ea6ff;
+      font:500 12px Roboto,Arial,sans-serif;white-space:nowrap;cursor:pointer;transition:transform .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease,color .15s ease}
+    .mb-videokey-send:hover:not(:disabled){background:#3ea6ff26;border-color:#3ea6ff;color:#8cd0ff;transform:scale(1.08);box-shadow:0 0 12px #3ea6ff66}
+    .mb-videokey-send:active:not(:disabled){transform:scale(.96);box-shadow:0 0 4px #3ea6ff55}
+    .mb-videokey-send:focus-visible{outline:2px solid #3ea6ff;outline-offset:2px}
+    .mb-videokey-send[data-state=busy]{cursor:wait;opacity:.8;animation:mbVideoKeyPulse 1s ease-in-out infinite}
+    .mb-videokey-send[data-state=done]{color:#4cd964;border-color:#4cd96466;cursor:default}
+    .mb-videokey-send[data-state=fail]{color:#ffb74d;border-color:#ffb74d66}
+    .mb-videokey-send[data-state=fail]:hover{background:#ffb74d22;border-color:#ffb74d;color:#ffd08a;box-shadow:0 0 12px #ffb74d55}
+    .mb-videokey-skip{margin:0 6px;padding:4px 10px;border:1px dashed #ffffff26;border-radius:14px;color:#ffffff59;font:500 12px Roboto,Arial,sans-serif;white-space:nowrap;cursor:help}
+    @keyframes mbVideoKeyPulse{50%{box-shadow:0 0 10px #3ea6ff88}}`;
+  (document.head || document.documentElement).append(sheet);
 
   const info = track => ({
     id: track.artTrackVideoId,
@@ -74,14 +89,26 @@
     for (const row of document.querySelectorAll(ROW)) {
       const track = row.track || row.data || row.__data?.track;
       let button = row.querySelector(":scope .mb-videokey-send");
-      if (!usable(track)) { button?.remove(); continue; }
+      const skip = row.querySelector(":scope .mb-videokey-skip");
+      if (!usable(track)) {
+        button?.remove();
+        const why = !track?.artTrackVideoId ? "" : (track.moods || []).some(m => /DRAMATIC/.test(m)) ? "драматична" : "платна";
+        if (!why) { skip?.remove(); continue; }
+        if (skip?.dataset.id === track.artTrackVideoId) continue;
+        skip?.remove();
+        const label = document.createElement("span");
+        label.className = "mb-videokey-skip"; label.dataset.id = track.artTrackVideoId; label.textContent = why;
+        label.title = why === "драматична" ? "YouTube позначив трек як драматичний, у VideoKey він не йде" : "Трек не з безкоштовної фонотеки, у VideoKey він не йде";
+        const place = row.querySelector("ytmus-download-button");
+        if (place?.parentElement) place.parentElement.insertBefore(label, place); else row.append(label);
+        continue;
+      }
+      skip?.remove();
       if (button && button.dataset.id === track.artTrackVideoId) { paint(button, track.artTrackVideoId); continue; }
       button?.remove();
       button = document.createElement("button");
       button.type = "button"; button.className = "mb-videokey-send"; button.dataset.id = track.artTrackVideoId;
       button.title = "Додати трек у бібліотеку музики VideoKey Studio";
-      Object.assign(button.style, { margin: "0 6px", padding: "4px 10px", border: "1px solid #3ea6ff55", borderRadius: "14px",
-        background: "transparent", color: "#3ea6ff", font: "500 12px Roboto, Arial, sans-serif", cursor: "pointer", whiteSpace: "nowrap" });
       button.addEventListener("click", event => { event.stopPropagation(); event.preventDefault(); send(row, button); });
       const anchor = row.querySelector("ytmus-download-button");
       if (anchor?.parentElement) anchor.parentElement.insertBefore(button, anchor); else row.append(button);
