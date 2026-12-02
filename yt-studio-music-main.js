@@ -1,4 +1,4 @@
-// YouTube Studio «Фонотека» (Creator Music): a «→ VideoKey» button beside every free track sends it to the
+// YouTube Studio «Фонотека» (Creator Music): a «→ VideoKey» button beside every free track, dramatic ones included, sends it to the
 // VideoKey Studio music library. Runs in the page's world to read each row's track data; the isolated bridge
 // (yt-studio-music-bridge.js) passes the request to the background, which catches the download and hands it over.
 (() => {
@@ -34,8 +34,7 @@
     licenses: (track.licenseOffers || []).map(offer => offer.type),
     vocals: !!track.includesVocals,
   });
-  const usable = track => track?.artTrackVideoId && (track.licenseOffers || []).some(o => FREE.includes(o.type))
-    && !(track.moods || []).some(m => /DRAMATIC/.test(m));
+  const usable = track => track?.artTrackVideoId && (track.licenseOffers || []).some(o => FREE.includes(o.type));
 
   const visible = el => el && el.offsetParent !== null && getComputedStyle(el).visibility !== "hidden";
   const wait = (find, ms = 8000) => new Promise((resolve, reject) => {
@@ -92,13 +91,13 @@
       const skip = row.querySelector(":scope .mb-videokey-skip");
       if (!usable(track)) {
         button?.remove();
-        const why = !track?.artTrackVideoId ? "" : (track.moods || []).some(m => /DRAMATIC/.test(m)) ? "драматична" : "платна";
+        const why = track?.artTrackVideoId ? "платна" : "";
         if (!why) { skip?.remove(); continue; }
         if (skip?.dataset.id === track.artTrackVideoId) continue;
         skip?.remove();
         const label = document.createElement("span");
         label.className = "mb-videokey-skip"; label.dataset.id = track.artTrackVideoId; label.textContent = why;
-        label.title = why === "драматична" ? "YouTube позначив трек як драматичний, у VideoKey він не йде" : "Трек не з безкоштовної фонотеки, у VideoKey він не йде";
+        label.title = "Трек не з безкоштовної фонотеки, у VideoKey він не йде";
         const place = row.querySelector("ytmus-download-button");
         if (place?.parentElement) place.parentElement.insertBefore(label, place); else row.append(label);
         continue;
