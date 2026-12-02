@@ -49,6 +49,13 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     if (entry) videokeyMusicFinish(entry, { ok: false, error: "Скасовано" });
     return false;
   }
+  if (msg?.type === "videokeyMusicKnown") {   // the tracks the studio's library already has, to show «✓ VideoKey» after a reload
+    fetch(VIDEOKEY_MUSIC_URL.replace("/import", "/ids"))
+      .then(response => response.ok ? response.json() : { ids: [] })
+      .then(body => reply({ ids: Array.isArray(body.ids) ? body.ids : [] }))
+      .catch(() => reply({ ids: [] }));
+    return true;
+  }
   if (msg?.type !== "videokeyMusicArm") return false;
   if (!sender.url?.startsWith("https://studio.youtube.com/") || !/^[A-Za-z0-9_-]{6,40}$/.test(msg.meta?.id || "")) {
     reply({ ok: false, error: "Невідомий трек" });

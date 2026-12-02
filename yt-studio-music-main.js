@@ -51,6 +51,7 @@
     button.textContent = words[state === "busy" ? "busy" : state === "done" ? "done" : state === "fail" ? "fail" : "send"];
     button.disabled = state === "busy" || state === "done";
     button.dataset.state = state || "";
+    if (state === "done" && !button.title.startsWith("У бібліотеці")) button.title = "У бібліотеці VideoKey";
   }
 
   async function send(row, button) {
@@ -114,6 +115,16 @@
       paint(button, track.artTrackVideoId);
     }
   }
+  // the tracks the library already has stay «✓ VideoKey» after a reload (user, 2 December 2026: «оновив сторінку… треки,
+  // які в мене вже були додані, вони не відмічені»)
+  window.addEventListener("message", event => {
+    if (event.source !== window || event.data?.type !== "mb-videokey-music-known") return;
+    for (const id of event.data.ids || []) if (states.get(id) !== "busy") states.set(id, "done");
+    decorate();
+  });
+  let lastPath = location.pathname;
+  setInterval(() => { if (location.pathname !== lastPath) { lastPath = location.pathname; if (lastPath.includes("/creator_music")) window.postMessage({ type: "mb-videokey-music-ask" }, "*"); } }, 1500);
+  window.postMessage({ type: "mb-videokey-music-ask" }, "*");
   let queued = false;
   new MutationObserver(() => { if (queued) return; queued = true; setTimeout(() => { queued = false; decorate(); }, 400); })
     .observe(document.documentElement, { childList: true, subtree: true });
