@@ -742,10 +742,10 @@ async function ytfIcon(on) {
     const yt = /^https?:\/\/(www\.)?youtube\.com\//.test(t.url || "");
     const p = (on && yt)
       ? { 16: "icons/filter16.png", 32: "icons/filter32.png", 48: "icons/filter48.png", 128: "icons/filter128.png" }
-      : { 16: "icons/multibot-list-16.png", 32: "icons/multibot-list-32.png", 48: "icons/multibot-list-48.png", 128: "icons/multibot-list-128.png" };
+      : { 16: "icons/videokey-16.png", 32: "icons/videokey-32.png", 48: "icons/videokey-48.png", 128: "icons/videokey-128.png" };
     await chrome.action.setIcon({ tabId: t.id, path: p });
     await chrome.action.setTitle({ tabId: t.id,
-      title: (on && yt) ? "Фильтр YouTube включён" : "Multi Bot" });
+      title: (on && yt) ? "Фильтр YouTube включён" : "VideoKey Extension" });
   } catch (e) {}
 }
 

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "VideoKey Extension",
   "version": "5.3",
-  "description": "Multi Bot: Google Flow, YouTube, Google Classroom.",
+  "description": "VideoKey Extension: Google Flow, YouTube, Google Classroom.",
   "permissions": [
     "scripting",
     "tabs",

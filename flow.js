@@ -1264,8 +1264,8 @@ chrome.runtime.onMessage.addListener((msg, _s, reply) => {
 // И пока идёт подача, кнопка принадлежит анимации стрелки: туда не лезем.
 const ICON_ON = { 16: "icons/filter16.png", 32: "icons/filter32.png",
                   48: "icons/filter48.png", 128: "icons/filter128.png" };
-const ICON_OFF = { 16: "icons/multibot-list-16.png", 32: "icons/multibot-list-32.png",
-                   48: "icons/multibot-list-48.png", 128: "icons/multibot-list-128.png" };
+const ICON_OFF = { 16: "icons/videokey-16.png", 32: "icons/videokey-32.png",
+                   48: "icons/videokey-48.png", 128: "icons/videokey-128.png" };
 const isYT = (u) => /^https?:\/\/(www\.)?youtube\.com\//.test(u || "");
 
 async function paintTab(tab) {
@@ -1279,7 +1279,7 @@ async function paintTab(tab) {
   try { await chrome.action.setIcon({ tabId: tab.id, path: on ? ICON_ON : ICON_OFF }); } catch (e) {}
   try {
     await chrome.action.setTitle({ tabId: tab.id,
-      title: on ? "Фильтр YouTube включён" : "Multi Bot" });
+      title: on ? "Фильтр YouTube включён" : "VideoKey Extension" });
   } catch (e) {}
 }
 

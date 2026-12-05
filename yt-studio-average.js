@@ -36,7 +36,7 @@
         }
         const count = values.filter(v => v !== null).length;
         const text = ` (${new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(average)}%)`;
-        const title = `Multi Bot: среднее удержание на отметке 0:30 по ${count} из ${rows.length} показанных роликов. Каждый ролик имеет одинаковый вес.`;
+        const title = `VideoKey Extension: среднее удержание на отметке 0:30 по ${count} из ${rows.length} показанных роликов. Каждый ролик имеет одинаковый вес.`;
         if (suffix.textContent !== text) suffix.textContent = text;
         if (suffix.title !== title) suffix.title = title;
       }
@@ -74,7 +74,7 @@
         }
         const count = values.filter(v => v !== null).length;
         const text = ` (${new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(average)}%)`;
-        const title = `Multi Bot: среднее арифметическое процентов по ${count} из ${rows.length} роликов в этой таблице. Каждый ролик имеет одинаковый вес; это не общий показатель канала с учётом просмотров.`;
+        const title = `VideoKey Extension: среднее арифметическое процентов по ${count} из ${rows.length} роликов в этой таблице. Каждый ролик имеет одинаковый вес; это не общий показатель канала с учётом просмотров.`;
         if (suffix.textContent !== text) suffix.textContent = text;
         if (suffix.title !== title) suffix.title = title;
       }

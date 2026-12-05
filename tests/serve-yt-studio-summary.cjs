@@ -3,7 +3,7 @@ const http=require('node:http');
 const fs=require('node:fs');
 const path=require('node:path');
 const html=`<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Локальная проверка таблицы Multi Bot</title><style>
+<title>Локальная проверка таблицы VideoKey Extension</title><style>
 body{margin:0;background:#1f1f1f;color:#f1f1f1;font:14px Arial,sans-serif}aside{position:fixed;inset:0 auto 0 0;width:185px;padding:24px;box-sizing:border-box;background:#282828}main{margin-left:185px;padding:24px}h1{font-size:24px;font-weight:500}h2{font-size:18px}a{color:#9ecbff}#page-title-container{display:flex;align-items:center;gap:20px}.advanced-analytics-container{margin-left:auto}yta-time-picker{display:block;margin:25px 0}yta-top-performing-entities{display:block;border:1px solid #444;padding:20px;border-radius:10px}.row{display:flex;gap:50px;margin:16px 0}.fixture{background:#51441e;padding:12px 20px;margin-bottom:20px;color:#ffe69b}.nav{display:flex;gap:25px;margin:20px 0}
 </style><aside><a id="home-button" href="/channel/UC87K7-Uo17LpO5v3VWaO9iw">Тестовый канал</a><p>Аналитика</p></aside><main>
 <div class="fixture">ЛОКАЛЬНЫЙ ТЕСТ. Демонстрационные данные для проверки верстки.<div id="fixture-events" data-manual-reports="0">Отчётов по нажатию: 0</div></div>
