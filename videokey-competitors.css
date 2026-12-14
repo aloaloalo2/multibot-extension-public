@@ -11,3 +11,5 @@ html:not([dark]) .vk-comp:not(.vk-mini){background:rgba(0,0,0,.05);color:#0f0f0f
 .vk-comp.vk-mini[data-state=done]{background:#1f6f43;color:#fff}
 .vk-comp.vk-mini[data-state=error]{background:#8a2a22;color:#fff}
 .vk-comp.vk-title{height:30px;padding:0 12px;margin-left:12px;font-size:13px;vertical-align:middle}
+.vk-comp[data-state=added]{background:rgba(46,160,90,.18);color:#7fd99f;cursor:default}
+.vk-comp[data-state=added]:hover{background:rgba(46,160,90,.18)}

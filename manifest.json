@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "VideoKey Extension",
-  "version": "6.1",
+  "version": "6.2",
   "description": "VideoKey Extension: YouTube менеджер для YouTube Studio й пошуку YouTube, музика й конкуренти для VideoKey Studio.",
   "permissions": [
     "tabs",

@@ -17,10 +17,29 @@ globalThis.vkT ??= text => text;
     } catch {}
     return null;
   };
+  // channels already in the studio's competitors: their buttons say «✓ конкурент» and do nothing (user, 14 December 2026:
+  // «нема такого що канал вже додано і кнопка галочка висить»)
+  const known = new Set();
+  const key = url => { try { return decodeURIComponent(url).replace(/\/$/, '').toLowerCase(); } catch { return String(url).toLowerCase(); } };
+  const mark = button => {
+    if (!known.has(key(button.dataset.vk)) || button.dataset.state === 'added') return;
+    button.dataset.state = 'added'; button.disabled = true;
+    button.textContent = vkT(button.classList.contains('vk-mini') ? '✓ конкурент' : '✓ у конкурентах');
+  };
+  const markAll = () => document.querySelectorAll('.vk-comp').forEach(mark);
+  const refreshKnown = () => {
+    try {
+      chrome.runtime.sendMessage({type: 'videokeyCompetitorKnown'}, answer => {
+        if (chrome.runtime.lastError || !answer) return;
+        known.clear(); for (const url of answer.urls || []) known.add(key(url));
+        markAll();
+      });
+    } catch {}
+  };
   const channelLink = root => [...root.querySelectorAll('a[href]')].map(a => channelUrl(a.getAttribute('href'))).find(Boolean) || null;
 
   function press(button, url) {
-    if (button.dataset.state === 'busy') return;
+    if (button.dataset.state === 'busy' || button.dataset.state === 'added') return;
     const before = button.textContent;
     button.dataset.state = 'busy'; button.textContent = '…';
     let finished = false;
@@ -32,7 +51,7 @@ globalThis.vkT ??= text => text;
     try {
       chrome.runtime.sendMessage({type: 'videokeyCompetitorAdd', url}, answer => {
         if (chrome.runtime.lastError || !answer) finish('error', vkT('Студія не відповідає'));
-        else if (answer.ok) finish('done', vkT('✓ Додано'));
+        else if (answer.ok) { finished = true; known.add(key(url)); markAll(); }
         else finish('error', answer.error || vkT('Не вдалося'));
       });
     } catch { finish('error', vkT('Перезавантажте сторінку')); }
@@ -41,6 +60,7 @@ globalThis.vkT ??= text => text;
     const button = document.createElement('button');
     button.type = 'button'; button.className = 'vk-comp' + (mini ? ' vk-mini' : ''); button.textContent = vkT(mini ? '+ конкурент' : LABEL);
     button.dataset.vk = url;
+    queueMicrotask(() => mark(button));
     button.addEventListener('click', event => { event.preventDefault(); event.stopPropagation(); press(button, url); }, true);
     return button;
   }
@@ -80,4 +100,7 @@ globalThis.vkT ??= text => text;
   const scan = () => { queued = false; channelHeader(); watchOwner(); cards(); };
   new MutationObserver(() => { if (!queued) { queued = true; setTimeout(scan, 400); } }).observe(document.documentElement, {childList: true, subtree: true});
   scan();
+  refreshKnown();
+  // a channel added or removed in the studio meanwhile shows when the tab comes back
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshKnown(); });
 })();
