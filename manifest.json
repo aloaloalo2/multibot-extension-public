@@ -1,0 +1,89 @@
+{
+  "manifest_version": 3,
+  "name": "VideoKey Extension",
+  "version": "6.1",
+  "description": "VideoKey Extension: YouTube менеджер для YouTube Studio й пошуку YouTube, музика й конкуренти для VideoKey Studio.",
+  "permissions": [
+    "tabs",
+    "storage",
+    "downloads",
+    "debugger"
+  ],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://studio.youtube.com/*",
+    "http://127.0.0.1:8770/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "VideoKey Extension",
+    "default_icon": {
+      "16": "icons/videokey-16.png",
+      "32": "icons/videokey-32.png",
+      "48": "icons/videokey-48.png",
+      "128": "icons/videokey-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/videokey-16.png",
+    "32": "icons/videokey-32.png",
+    "48": "icons/videokey-48.png",
+    "128": "icons/videokey-128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://studio.youtube.com/*"
+      ],
+      "js": [
+        "i18n-data.js",
+        "i18n.js",
+        "yt-studio-average.js",
+        "yt-studio-summary.js",
+        "yt-studio-efficiency.js",
+        "yt-studio-music-bridge.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://studio.youtube.com/*"
+      ],
+      "js": [
+        "i18n-data.js",
+        "i18n.js",
+        "yt-studio-music-main.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "i18n-data.js",
+        "i18n.js",
+        "yt-filter.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "i18n-data.js",
+        "i18n.js",
+        "videokey-competitors.js"
+      ],
+      "css": [
+        "videokey-competitors.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

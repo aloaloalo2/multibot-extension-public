@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --font-apple: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+      --studio-bg: #0f0f0f;
+      --studio-surface: #212121;
+      --studio-surface-raised: #292929;
+      --studio-control: #303030;
+      --studio-hover: #3a3a3a;
+      --studio-border: #383838;
+      --studio-text: #f1f1f1;
+      --studio-muted: #aaaaaa;
+      --studio-blue: #3ea6ff;
+      --studio-blue-hover: #65b7ff;
+      --switch-track-off: #3a3e46;
+      --switch-track-on: var(--studio-blue);
+      --switch-thumb-off: #9aa0a6;
+      --switch-thumb-on: #0a3c64;
+      --switch-width: 38px;
+      --switch-height: 20px;
+      --switch-thumb-size: 16px;
+    }
+    body {
+      margin: 0;
+      width: 404px;
+      font-family: var(--font-apple);
+      background: var(--studio-bg);
+      color: #f2f2f2;
+      
+      padding: 16px 26px;
+      box-sizing: border-box;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: #00c3ff;
+      color: #06131a;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button, input { font-family: var(--font-apple); }
+    button:disabled {
+      background: #2c2f36;
+      color: #6b6f76;
+      cursor: not-allowed;
+    }
+    button:not(:disabled):hover { background: #29d0ff; }
+    button:not(:disabled):active { transform: translateY(1px); }
+    button, input, summary, .sw { transition: background .12s ease; }
+    button:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--studio-blue);
+      outline-offset: 2px;
+    }
+    .sw input:focus-visible + i {
+      outline: 2px solid var(--studio-blue);
+      outline-offset: 2px;
+    }
+    .sw {
+      cursor: pointer;
+      margin-left: auto;
+      position: relative;
+      display: inline-block;
+      width: var(--switch-width);
+      height: var(--switch-height);
+      flex: 0 0 auto;
+    }
+    .sw input[type="checkbox"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      margin: 0;
+      cursor: pointer;
+    }
+    .sw i {
+      position: absolute;
+      inset: 0;
+      background: var(--switch-track-off);
+      border-radius: 999px;
+      transition: background .15s;
+    }
+    .sw i::before {
+      content: "";
+      position: absolute;
+      width: var(--switch-thumb-size);
+      height: var(--switch-thumb-size);
+      left: 2px;
+      top: 2px;
+      background: var(--switch-thumb-off);
+      border-radius: 50%;
+      transition: transform .15s, background .15s;
+    }
+    .sw input:checked + i { background: var(--switch-track-on); }
+    .sw input:checked + i::before {
+      transform: translateX(calc(var(--switch-width) - var(--switch-thumb-size) - 4px));
+      background: var(--switch-thumb-on);
+    }
+    summary {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: .1px;
+      cursor: pointer;
+      padding: 8px 10px;
+      margin: 0 -10px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      border-radius: 10px;
+      background: #1f2126;
+      color: #c8ccd2;
+      list-style: none;
+      user-select: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::before {
+      content: "▸";
+      display: inline-block;
+      width: 9px;
+      color: #6b6f76;
+    }
+    details[open] summary { margin-bottom: 10px; }
+    details[open] { margin-bottom: 2px; }
+    details[open] > summary::before { content: "▾"; color: #35c838; }
+    body > details { transition: opacity .15s ease; }
+    summary:hover { background: #24272d; }
+    body > details > summary {
+      transition: background-color .16s ease, color .16s ease, box-shadow .16s ease;
+    }
+    body > details > summary:hover {
+      box-shadow: inset 0 0 0 1px rgba(0, 195, 255, .2);
+    }
+    #ytfBox[hidden] { display: none; }
+    #ytfBox .ytfRow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #c8ccd2;
+      margin-bottom: 8px;
+    }
+    #ytfBox input[type="number"], #ytfBox input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      background: #24262b;
+      color: #f2f2f2;
+      border: 1px solid #2c2f36;
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    #ytfBox .ytfRow[hidden] { display: none; }
+    #ytfBox button.step {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      flex: 0 0 26px;
+      padding: 0;
+      height: 28px;
+      line-height: 1;
+      font-weight: 700;
+      background: #2c2f36;
+      color: #c8ccd2;
+      border-radius: 7px;
+    }
+    #ytfBox button.step svg { display: block; width: 14px; height: 14px; }
+    #ytfBox button.step:hover { background: #3a3e46; color: #f2f2f2; }
+    #ytfBox #ytfRpm { flex: 0 0 62px; text-align: center; }
+    #ytfBox #ytfRpm::-webkit-inner-spin-button, #ytfBox #ytfRpm::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      appearance: none;
+      margin: 0;
+    }
+    #ytfBox .ytfSep { border-top: 1px solid #2c2f36; margin: 10px 0 9px; }
+    body { background: var(--studio-bg); color: var(--studio-text); }
+    button:not(:disabled) { background: var(--studio-blue); color: #101010; }
+    button:not(:disabled):hover { background: var(--studio-blue-hover); }
+    button:disabled { background: var(--studio-control); color: #717171; }
+    button:focus-visible, summary:focus-visible { outline-color: var(--studio-blue); }
+    input:not([type="checkbox"]):focus { outline: none; box-shadow: none; }
+    summary { background: var(--studio-surface); color: #d8d8d8; }
+    summary:hover { background: var(--studio-surface-raised); }
+    details[open] > summary::before { color: var(--studio-blue); }
+    body > details > summary:hover { box-shadow: inset 0 0 0 1px rgba(62, 166, 255, .24); }
+    #ytfBox input[type="number"], #ytfBox input[type="text"] {
+      background: #1b1b1b;
+      color: var(--studio-text);
+      border-color: var(--studio-border);
+    }
+    body > details {
+      box-sizing: border-box;
+      margin: 0 0 10px;
+      padding: 8px 10px;
+      border: 1px solid #303030;
+      border-radius: 14px;
+      background: #181818;
+      transition: opacity .15s ease, border-color .16s ease, background-color .16s ease;
+    }
+    body > details[open] { margin-bottom: 10px; }
+    body > details:last-of-type { margin-bottom: 0; }
+    body > details:hover { border-color: #454545; }
+    body > details > summary {
+      margin: -8px -10px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: transparent;
+      box-shadow: none;
+    }
+    body > details[open] > summary {
+      margin: -8px -10px 8px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid #303030;
+      border-radius: 12px 12px 0 0;
+    }
+    body > details > summary:hover {
+      background: #212121;
+      box-shadow: inset 0 0 0 1px rgba(62, 166, 255, .2);
+    }
+    #ytfBox > .ytfRow + .ytfRow { margin-top: 8px; }
+    #ytfBox > label.ytfRow:last-of-type { margin-bottom: 0; }
+    #ytfBox .ytfRow > .sw { top: 1px; }
+    /* The language switch as on the VideoKey site, in the top right corner (13 December 2026: «перемикач справа») */
+    .vkTop { display: flex; justify-content: space-between; align-items: center; position: relative; margin: 2px 2px 14px; }
+    /* the VideoKey logo on the left (13 December 2026: «лого зліва додай») */
+    .vkBrand { justify-self: start; display: flex; align-items: center; gap: 6px; }
+    .vkIcon { height: 17px; width: auto; display: block; }
+    .vkLogo { height: 21px; width: auto; display: block; }
+    .vkTop .vkLangWrap { position: relative; }
+    #vkLanguage { width: auto; height: 30px; min-width: 30px; padding: 0 10px; border: 0; border-radius: 999px; background: rgba(241,241,242,.06);
+      color: #9a9ca4; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+    #vkLanguage:hover, #vkLanguage[aria-expanded="true"] { color: #f1f1f2; background: rgba(241,241,242,.1); }
+    .vkLanguageCurrent { display: inline-flex; align-items: center; gap: 6px; }
+    #vkLanguage .flag { width: 18px; height: 12px; }
+    #vkLanguage .flag.globe { width: 14px; height: 14px; margin: 0; }
+    #vkLanguageList { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 180px; padding: 6px;
+      border: 1px solid rgba(255,255,255,.09); border-radius: 16px; background: #0b0b0c; box-shadow: 0 20px 50px -10px rgba(0,0,0,.6); }
+    #vkLanguageList[hidden] { display: none; }
+    #vkLanguageList button { display: flex; align-items: center; width: 100%; padding: 8px 12px; border: 0; border-radius: 10px;
+      background: none; color: #f1f1f2; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+    #vkLanguageList button:hover { background: rgba(241,241,242,.06); }
+    #vkLanguageList button > span { flex: 1; }
+    #vkLanguageList button small { color: #66686e; font-size: 12px; font-weight: 700; }
+    #vkLanguageList button[aria-checked="true"] small { color: #f1f1f2; }
+    #vkLanguageList .flag { margin-right: 11px; }
+    #vkLanguageList .flag.globe { margin: 0 13.5px 0 2.5px; }
+    .flag { flex: none; width: 21px; height: 14px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(255,255,255,.14); overflow: hidden; }
+    .flag.globe { width: 16px; height: 16px; border-radius: 0; box-shadow: none; color: #9a9ca4; }
+    #vkLanguage .flag { box-shadow: none; }
+</style>
+</head>
+<body>
+  <div class="vkTop"><span class="vkBrand"><img class="vkIcon" src="icons/videokey-icon.svg" alt=""><img class="vkLogo" src="icons/videokey-logo.svg" alt="VideoKey"></span><div class="vkLangWrap"><button type="button" id="vkLanguage" aria-haspopup="menu" aria-expanded="false" data-no-i18n></button><div id="vkLanguageList" role="menu" hidden data-no-i18n></div></div></div>
+  <details id="ytfBox" open>
+    <summary>🎛 &nbsp;<span>YouTube менеджер</span></summary>
+    <label class="ytfRow">
+      <span>Аналитика канала</span>
+      <span class="sw"><input type="checkbox" id="ytsOn" /><i></i></span>
+    </label>
+    <label class="ytfRow">
+      <span>CTR роликов</span>
+      <span class="sw"><input type="checkbox" id="ytsEff" /><i></i></span>
+    </label>
+
+    <div class="ytfSep"></div>
+
+    <label class="ytfRow">
+      <span>Прятать большие каналы</span>
+      <span class="sw"><input type="checkbox" id="ytfOn" /><i></i></span>
+    </label>
+    <div class="ytfRow" id="ytfLimitRow" hidden>
+      <span>Подписчиков до:</span>
+      <input type="text" inputmode="numeric" id="ytfLimit" maxlength="8" placeholder="15 000" />
+    </div>
+
+    <div class="ytfSep"></div>
+
+    <label class="ytfRow">
+      <span>Показать доход</span>
+      <span class="sw"><input type="checkbox" id="ytmOn" /><i></i></span>
+    </label>
+    <div class="ytfRow" id="ytfRpmRow" hidden>
+      <span>RPM, $</span>
+      <button id="ytfRpmDown" class="step" type="button" title="Уменьшить RPM" aria-label="Уменьшить RPM"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <input type="number" id="ytfRpm" min="0" max="50" step="0.5" value="2" />
+      <button id="ytfRpmUp" class="step" type="button" title="Увеличить RPM" aria-label="Увеличить RPM"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+    </div>
+  </details>
+
+  <script src="i18n-data.js"></script>
+  <script src="i18n.js"></script>
+  <script src="language-menu.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
